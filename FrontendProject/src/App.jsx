@@ -10,7 +10,7 @@ function App() {
 
   async function getDetails(){
     try{
-      const response = await axios.get('http://localhost:3000/users');
+      const response = await axios.get('http://student-ract-env.eba-akcygibk.ap-southeast-2.elasticbeanstalk.com/users');
       setDetails(response.data);
     }catch(err){
       console.log(err.data.message);

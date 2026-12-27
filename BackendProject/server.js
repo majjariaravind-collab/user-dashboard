@@ -9,7 +9,6 @@ const app = express();
 app.use(express.json());
 app.use(cors());
 
-// MySQL connection pool
 const db = mysql.createPool({
   host: process.env.DB_HOST,
   user: process.env.DB_USER,
@@ -17,10 +16,16 @@ const db = mysql.createPool({
   database: process.env.DB_NAME,
   port: process.env.DB_PORT || 3306,
   waitForConnections: true,
-  connectionLimit: 5
+  connectionLimit: 5,
+  ssl: {
+  minVersion: 'TLSv1.2',
+  rejectUnauthorized: true
+}
+
+ 
+
 });
 
-// Test database connection
 db.query('SELECT 1', (err) => {
   if (err) {
     console.log('Database connection failed:', err.message);
@@ -29,16 +34,15 @@ db.query('SELECT 1', (err) => {
   }
 });
 
-// GET all users
 app.get('/users', (req, res) => {
   const sql = 'SELECT * FROM users ORDER BY id ASC';
 
   db.query(sql, (err, result) => {
     if (err) {
-      console.log(err);
+      console.log('MYSQL ERROR:', err.message);
 
       return res.status(500).json({
-        message: 'Failed to retrieve users'
+        message: err.message
       });
     }
 
@@ -46,14 +50,10 @@ app.get('/users', (req, res) => {
   });
 });
 
-// Local development server
-if (require.main === module) {
-  app.listen(3000, () => {
-    console.log('Server running on port 3000');
-  });
-}
+// AWS and local server
+const PORT = process.env.PORT || 3000;
 
-// Export Express app for Vercel
-module.exports = app;
-
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`Server running on port ${PORT}`);
+});
 
